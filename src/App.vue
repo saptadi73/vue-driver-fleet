@@ -72,10 +72,9 @@ type LoginResponse = {
 }
 
 const productionBackendUrl = 'https://siskab.kanjabung.com'
+const productionDatabase = 'odoo_prod'
 
 const loginForm = reactive({
-  host: localStorage.getItem('driverFleetHost') || productionBackendUrl,
-  db: localStorage.getItem('driverFleetDb') || '',
   login: localStorage.getItem('driverFleetLogin') || '',
   password: '',
 })
@@ -170,8 +169,7 @@ async function rpc<T>(path: string, params: Record<string, unknown> = {}): Promi
 }
 
 function buildApiUrl(path: string) {
-  const host = loginForm.host.trim().replace(/\/+$/, '')
-  return host ? `${host}${path}` : path
+  return `${productionBackendUrl}${path}`
 }
 
 function getBookingDate(booking: Booking) {
@@ -214,14 +212,12 @@ async function login() {
 
   try {
     const result = await rpc<LoginResponse>('/api/fleet/authenticate', {
-      db: loginForm.db,
+      db: productionDatabase,
       login: loginForm.login,
       password: loginForm.password,
     })
 
     auth.value = result
-    localStorage.setItem('driverFleetHost', loginForm.host.trim().replace(/\/+$/, ''))
-    localStorage.setItem('driverFleetDb', loginForm.db)
     localStorage.setItem('driverFleetLogin', loginForm.login)
     loginForm.password = ''
     activeView.value = 'list'
@@ -393,28 +389,6 @@ onMounted(loadContext)
         <p class="login-copy">
           Kelola booking draft, lengkapi armada, dan upload surat jalan langsung dari HP.
         </p>
-
-        <label>
-          Odoo Host URL
-          <input
-            v-model="loginForm.host"
-            type="url"
-            autocomplete="url"
-            placeholder="https://odoo.perusahaan.com"
-            required
-          />
-        </label>
-
-        <label>
-          Database
-          <input
-            v-model="loginForm.db"
-            type="text"
-            autocomplete="organization"
-            placeholder="nama_database"
-            required
-          />
-        </label>
 
         <label>
           Email / Login
