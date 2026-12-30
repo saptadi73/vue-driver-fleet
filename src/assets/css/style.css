@@ -823,6 +823,118 @@ tbody tr:last-child td {
     padding: 17px 14px 4px;
   }
 
+  .table-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .table-search {
+    width: 100%;
+  }
+
+  .table-count {
+    align-self: flex-end;
+    margin: 0;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+
+  .data-table table {
+    display: block;
+  }
+
+  .data-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .data-table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .data-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 6px 18px rgba(27, 44, 38, 0.04);
+  }
+
+  .data-table tbody td {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+    align-content: start;
+    padding: 10px;
+    border: 0;
+    color: #56625d;
+    font-size: 0.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .data-table tbody td::before {
+    color: var(--muted);
+    content: attr(data-label);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .data-table tbody td[data-label=''] {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: stretch;
+    padding-top: 4px;
+  }
+
+  .data-table tbody td[data-label='']::before,
+  .data-table tbody td.table-empty::before,
+  .data-table tbody tr.trip-group-row td::before {
+    display: none;
+  }
+
+  .data-table tbody td[data-label=''] .table-action {
+    width: 100%;
+  }
+
+  .data-table tbody tr.trip-group-row {
+    display: block;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .data-table tbody tr.trip-group-row td {
+    display: block;
+    padding: 2px 2px 0;
+    color: #24503c;
+    background: transparent;
+    font-size: 0.76rem;
+  }
+
+  .data-table tbody td.table-empty {
+    display: block;
+    grid-column: 1 / -1;
+    padding: 22px 12px;
+    text-align: center;
+  }
+
   .section-heading {
     align-items: start;
     flex-direction: column;

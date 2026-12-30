@@ -94,7 +94,7 @@ watch(totalPages, (pages) => {
                 <td :colspan="columns.length"><strong>{{ groupLabel(row, rowIndex) }}</strong></td>
               </tr>
               <tr>
-                <td v-for="column in columns" :key="column.key">
+                <td v-for="column in columns" :key="column.key" :data-label="column.label">
                   <slot :name="`cell-${column.key}`" :row="row">
                     {{ row[column.key] ?? '—' }}
                   </slot>
