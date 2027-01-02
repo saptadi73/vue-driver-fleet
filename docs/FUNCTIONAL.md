@@ -51,6 +51,25 @@ Tekan **Simpan & Konfirmasi** untuk menyimpan dan mengonfirmasi booking, atau gu
 
 Tekan **Keluar** pada kanan atas halaman untuk mengakhiri tampilan sesi aktif dan kembali ke halaman login.
 
+## Ganti password
+
+1. Setelah login, tekan **Ganti Password** pada bagian kanan atas aplikasi.
+2. Masukkan password lama.
+3. Masukkan password baru minimal 6 karakter.
+4. Masukkan konfirmasi password baru.
+5. Tekan **Simpan Password Baru**.
+
+Aplikasi memverifikasi password lama melalui endpoint Odoo /change_password dengan user ID dari sesi login. Password baru hanya dikirim melalui koneksi HTTPS dan tidak disimpan di browser.
+
+## Instalasi sebagai aplikasi mobile
+
+Aplikasi tersedia sebagai Progressive Web App (PWA). Untuk memasangnya:
+
+- Android Chrome: buka aplikasi di https://angkutan.kanjabung.com, buka menu browser, lalu pilih **Install app** atau **Tambahkan ke layar utama**.
+- iPhone/iPad Safari: buka aplikasi, tekan tombol **Share**, lalu pilih **Add to Home Screen**.
+
+Setelah terpasang, aplikasi dapat dibuka dari ikon di perangkat dengan tampilan standalone. Service worker menyediakan shell aplikasi agar halaman dapat dimuat kembali saat koneksi sementara terganggu; request backend tetap membutuhkan koneksi ke Odoo.
+
 ## Endpoint backend yang digunakan
 
 Aplikasi berkomunikasi melalui JSON-RPC POST dengan endpoint berikut:
@@ -61,6 +80,8 @@ Aplikasi berkomunikasi melalui JSON-RPC POST dengan endpoint berikut:
 - `/api/fleet/driver/bookings/get` — mengambil detail booking;
 - `/api/fleet/driver/dropdowns` — mengambil pilihan armada dan produk;
 - `/api/fleet/driver/bookings/update` — menyimpan perubahan booking dan file surat jalan.
+
+Endpoint tambahan untuk perubahan password adalah /change_password. Endpoint ini memverifikasi password lama sebelum menyimpan password baru.
 
 ## Penanganan error
 

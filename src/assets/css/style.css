@@ -248,6 +248,13 @@ textarea:focus {
   padding: 8px 2px 14px;
 }
 
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: flex-end;
+}
+
 .driver-header h1 {
   font-size: clamp(2.35rem, 7vw, 3.7rem);
 }
@@ -685,6 +692,11 @@ tbody tr:last-child td {
   padding-bottom: 4px;
 }
 
+.password-form {
+  display: grid;
+  gap: 14px;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -784,6 +796,17 @@ tbody tr:last-child td {
 
   .driver-header {
     margin-bottom: 16px;
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .header-actions > * {
+    flex: 1;
   }
 
   .toolbar {

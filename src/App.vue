@@ -79,6 +79,12 @@ const loginForm = reactive({
   password: '',
 })
 
+const passwordForm = reactive({
+  current: '',
+  next: '',
+  confirm: '',
+})
+
 const updateForm = reactive({
   vehicle_id: '',
   product_id: '',
@@ -101,6 +107,9 @@ const loading = ref(false)
 const saving = ref(false)
 const loginLoading = ref(false)
 const bookingModalOpen = ref(false)
+const passwordModalOpen = ref(false)
+const passwordSaving = ref(false)
+const passwordError = ref('')
 const error = ref('')
 const success = ref('')
 const activeView = ref<'login' | 'list'>('login')
@@ -226,6 +235,76 @@ async function login() {
     error.value = err instanceof Error ? err.message : 'Login gagal.'
   } finally {
     loginLoading.value = false
+  }
+}
+
+function openPasswordModal() {
+  passwordForm.current = ''
+  passwordForm.next = ''
+  passwordForm.confirm = ''
+  passwordError.value = ''
+  passwordModalOpen.value = true
+}
+
+async function changePassword() {
+  passwordError.value = ''
+
+  if (!auth.value?.user?.id) {
+    passwordError.value = 'Sesi pengguna tidak ditemukan. Silakan login ulang.'
+    return
+  }
+  if (!passwordForm.current || !passwordForm.next || !passwordForm.confirm) {
+    passwordError.value = 'Semua field password wajib diisi.'
+    return
+  }
+  if (passwordForm.next.length < 6) {
+    passwordError.value = 'Password baru minimal 6 karakter.'
+    return
+  }
+  if (passwordForm.next !== passwordForm.confirm) {
+    passwordError.value = 'Konfirmasi password baru tidak sama.'
+    return
+  }
+
+  passwordSaving.value = true
+  try {
+    const response = await fetch('/change_password', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        db: productionDatabase,
+        login: loginForm.login,
+        password: passwordForm.current,
+      },
+      credentials: 'include',
+      body: JSON.stringify({
+        params: {
+          new_password: passwordForm.next,
+          user_id: auth.value.user.id,
+        },
+      }),
+    })
+    const data = await response.json().catch(() => ({}))
+    const result = data.result?.result || data.result
+    if (!response.ok || data.error || result !== 'success') {
+      const message =
+        data.error?.data?.message ||
+        data.error?.message ||
+        data.result?.error ||
+        data.error ||
+        'Password gagal diubah.'
+      throw new Error(message)
+    }
+
+    passwordModalOpen.value = false
+    passwordForm.current = ''
+    passwordForm.next = ''
+    passwordForm.confirm = ''
+    success.value = 'Password berhasil diubah.'
+  } catch (err) {
+    passwordError.value = err instanceof Error ? err.message : 'Password gagal diubah.'
+  } finally {
+    passwordSaving.value = false
   }
 }
 
@@ -359,6 +438,10 @@ function logout() {
   bookings.value = []
   selectedBooking.value = null
   bookingModalOpen.value = false
+  passwordModalOpen.value = false
+  passwordForm.current = ''
+  passwordForm.next = ''
+  passwordForm.confirm = ''
   activeView.value = 'login'
 }
 
@@ -427,7 +510,10 @@ onMounted(loadContext)
           <p class="eyebrow">Selamat bekerja</p>
           <h1>{{ driverName }}</h1>
         </div>
-        <button class="ghost-button" type="button" @click="logout">Keluar</button>
+        <div class="header-actions">
+          <button class="plain-button" type="button" @click="openPasswordModal">Ganti Password</button>
+          <button class="ghost-button" type="button" @click="logout">Keluar</button>
+        </div>
       </header>
 
       <p v-if="error && !bookingModalOpen" class="alert error">{{ error }}</p>
@@ -618,6 +704,29 @@ onMounted(loadContext)
             {{
               saving ? 'Menyimpan...' : updateForm.confirm ? 'Update & Konfirmasi' : 'Simpan Draft'
             }}
+          </button>
+        </form>
+      </AppModal>
+
+      <AppModal v-model="passwordModalOpen" title="Ganti Password">
+        <form class="password-form" @submit.prevent="changePassword">
+          <p class="table-hint">Masukkan password lama untuk memverifikasi akun sebelum menyimpan password baru.</p>
+          <label>
+            Password Lama
+            <input v-model="passwordForm.current" type="password" autocomplete="current-password" required />
+          </label>
+          <label>
+            Password Baru
+            <input v-model="passwordForm.next" type="password" autocomplete="new-password" minlength="6" required />
+          </label>
+          <label>
+            Konfirmasi Password Baru
+            <input v-model="passwordForm.confirm" type="password" autocomplete="new-password" minlength="6" required />
+          </label>
+          <p v-if="passwordError" class="alert error">{{ passwordError }}</p>
+          <button class="primary-button" type="submit" :disabled="passwordSaving">
+            <span v-if="passwordSaving" class="button-spinner" aria-hidden="true"></span>
+            {{ passwordSaving ? 'Menyimpan...' : 'Simpan Password Baru' }}
           </button>
         </form>
       </AppModal>
